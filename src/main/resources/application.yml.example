@@ -1,0 +1,129 @@
+# Protocol Sign Backend - Application Configuration Example
+# 
+# IMPORTANT: Copy this file to application.yml and fill in your actual values
+# DO NOT commit application.yml to Git (it's in .gitignore)
+#
+# For production deployment, use environment variables instead of hardcoding values
+
+server:
+  port: 8080
+  servlet:
+    context-path: /dsign_api
+
+spring:
+  # Database Configuration
+  datasource:
+    url: jdbc:mysql://localhost:3306/protocol_sign?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+  
+  # JPA/Hibernate Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update  # Use 'validate' in production
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+  
+  # Email Configuration (Gmail example)
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${EMAIL_USERNAME:your-email@gmail.com}
+    password: ${EMAIL_PASSWORD:your-app-password}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+  
+  # File Upload Configuration
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# JWT Token Configuration
+jwt:
+  secret: ${JWT_SECRET:CHANGE_THIS_TO_A_RANDOM_256_BIT_STRING}
+  expiration: 86400000  # 24 hours in milliseconds
+
+# Ethereum Blockchain Configuration
+ethereum:
+  # Ethereum node URL (use Infura, Alchemy, or your own node)
+  node-url: ${ETH_NODE_URL:https://mainnet.infura.io/v3/YOUR_INFURA_PROJECT_ID}
+  
+  # Smart contract address (deploy contract first)
+  contract-address: ${CONTRACT_ADDRESS:0x0000000000000000000000000000000000000000}
+  
+  # Private key for contract interaction (DO NOT COMMIT THIS)
+  # Use environment variable in production
+  private-key: ${PRIVATE_KEY:}
+  
+  # Gas price configuration
+  gas-price: 20000000000  # 20 Gwei
+  gas-limit: 3000000
+
+# Stripe Payment Configuration
+stripe:
+  api-key: ${STRIPE_API_KEY:sk_test_your_stripe_secret_key}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_your_webhook_secret}
+  currency: usd
+
+# File Storage Configuration
+file:
+  upload-dir: ${FILE_UPLOAD_DIR:./uploads}
+  max-size: 10485760  # 10MB in bytes
+  allowed-extensions: pdf,doc,docx
+
+# Application Configuration
+app:
+  name: Protocol Sign
+  version: 1.0.0
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  frontend-url: ${FRONTEND_URL:http://localhost:8081}
+  
+  # Email verification code settings
+  verification-code:
+    length: 6
+    expiration: 300000  # 5 minutes in milliseconds
+  
+  # CORS Configuration
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:8081,https://protocolsign.net}
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.dsign: DEBUG
+    org.springframework.web: INFO
+    org.hibernate: INFO
+  file:
+    name: logs/protocol-sign.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Actuator Configuration (for health checks)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized

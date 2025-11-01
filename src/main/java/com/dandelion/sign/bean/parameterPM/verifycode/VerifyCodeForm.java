@@ -1,0 +1,34 @@
+package com.dandelion.sign.bean.parameterPM.verifycode;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * <p>
+ * VerifyCodeForm对象
+ * </p>
+ *
+ * @author Nathan
+ * @since 2023-04-17
+ */
+@Data
+@JsonIgnoreProperties(ignoreUnknown = true)
+@ApiModel(value = "VerifyCode对象", description = "验证码")
+public class VerifyCodeForm {
+    @ApiModelProperty(value = "邮箱地址")
+
+    private String emailAddress;
+
+    private String code;
+    @ApiModelProperty(value = "内容")
+
+    private String content;
+    @ApiModelProperty(value = "手机号")
+
+    private String phone;
+    @ApiModelProperty(value = "类型 0默认小程序 1 H5 2 H5授权")
+
+    private Integer type;
+}
